@@ -69,11 +69,18 @@
     rightWall: makeFallback("#2b3644")
   };
 
-  let targetCamZ = 0;
+  let targetScrollY = 0;
+  let smoothScrollY = 0;
   let camZ = 0;
   let lastRenderedCamZ = NaN;
   let needsRender = true;
   let scrollEl = null;
+
+  const sharedScroll = (window.__corridorScroll = {
+    rawY: 0,
+    smoothY: 0,
+    camZ: 0
+  });
 
   function loadSurface(key, src) {
     if (!src) return;
@@ -138,16 +145,12 @@
     );
   }
 
-  function computeTargetCamZ() {
-    return -getScrollY() * SCROLL_SENSITIVITY;
-  }
-
   function syncScrollTarget(e) {
     if (e && e.target && e.target !== document && e.target !== window) {
       scrollEl = e.target;
     }
-    targetCamZ = computeTargetCamZ();
-    needsRender = true;
+    targetScrollY = getScrollY();
+    sharedScroll.rawY = targetScrollY;
   }
 
   function render() {
@@ -207,25 +210,31 @@
     document.addEventListener("scroll", syncScrollTarget, { passive: true, capture: true });
     resize();
     syncScrollTarget();
-    camZ = targetCamZ;
+    smoothScrollY = targetScrollY;
+    camZ = -smoothScrollY * SCROLL_SENSITIVITY;
+    sharedScroll.smoothY = smoothScrollY;
+    sharedScroll.camZ = camZ;
 
     let last = performance.now();
     function loop(now) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
-      const latestTarget = computeTargetCamZ();
-      if (latestTarget !== targetCamZ) {
-        targetCamZ = latestTarget;
-        needsRender = true;
+      const latestScrollY = getScrollY();
+      if (latestScrollY !== targetScrollY) {
+        targetScrollY = latestScrollY;
+        sharedScroll.rawY = targetScrollY;
       }
 
       const factor = 1 - Math.exp(-SMOOTHING * 60 * dt);
-      camZ += (targetCamZ - camZ) * factor;
-
-      if (Math.abs(targetCamZ - camZ) < 0.0005) {
-        camZ = targetCamZ;
+      smoothScrollY += (targetScrollY - smoothScrollY) * factor;
+      if (Math.abs(targetScrollY - smoothScrollY) < 0.25) {
+        smoothScrollY = targetScrollY;
       }
+
+      camZ = -smoothScrollY * SCROLL_SENSITIVITY;
+      sharedScroll.smoothY = smoothScrollY;
+      sharedScroll.camZ = camZ;
 
       if (needsRender || Math.abs(camZ - lastRenderedCamZ) > 0.0001) {
         render();

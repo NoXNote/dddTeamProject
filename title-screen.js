@@ -9,6 +9,10 @@
     stageHeight: 600,
     fov: 650,
 
+    // Scroll depth & fade behaviour (driven by shared corridor scroll)
+    scrollDepthScale: 1.2,
+    scrollFadeDistance: 700,
+
     // Set your PNG path here, e.g. "baldi.png"
     baldi: {
       src: "simon.png",
@@ -297,6 +301,28 @@
   canvas.style.pointerEvents = "none";
   const ctx = canvas.getContext("2d");
 
+  function getActiveScrollY() {
+    const shared = window.__corridorScroll;
+    if (shared && typeof shared.smoothY === "number") {
+      return shared.smoothY;
+    }
+    return (
+      window.scrollY ||
+      window.pageYOffset ||
+      (document.scrollingElement ? document.scrollingElement.scrollTop : 0) ||
+      0
+    );
+  }
+
+  function getScrollZOffset(scrollY) {
+    return -scrollY * (CONFIG.scrollDepthScale || 0);
+  }
+
+  function getScrollAlpha(scrollY) {
+    const fadeDist = Math.max(1, CONFIG.scrollFadeDistance || 700);
+    return Math.max(0, Math.min(1, 1 - scrollY / fadeDist));
+  }
+
   function loadImg(src, onLoad) {
     if (!src) return null;
     const img = new Image();
@@ -340,7 +366,7 @@
     ctx.imageSmoothingEnabled = false;
   }
 
-  function getAnimatedPose(item, t) {
+  function getAnimatedPose(item, t, scrollZOffset = 0) {
     const m = item.motion || {};
     const sp = m.speed || 0.6;
     const p = t * sp;
@@ -348,7 +374,7 @@
     return {
       x: (item.x || 0) + Math.sin(p) * (m.moveX || 0),
       y: (item.y || 0) + Math.sin(p * 0.8 + 1.1) * (m.moveY || 0),
-      z: (item.z || 0) + Math.sin(p * 0.6 + 2.2) * (m.moveZ || 0),
+      z: (item.z || 0) + Math.sin(p * 0.6 + 2.2) * (m.moveZ || 0) + scrollZOffset,
       rotX: (item.rotX || 0) + Math.sin(p * 0.9 + 0.5) * (m.swingX || 0),
       rotY: (item.rotY || 0) + Math.sin(p) * (m.swingY || 0),
       rotZ: (item.rotZ || 0) + Math.sin(p * 0.85 + 1.7) * (m.swingZ || 0)
@@ -410,8 +436,8 @@
     }
   }
 
-  function draw3DBox(bb, t) {
-    const pose = getAnimatedPose(bb, t);
+  function draw3DBox(bb, t, scrollZOffset) {
+    const pose = getAnimatedPose(bb, t, scrollZOffset);
     const hw = bb.width * 0.5;
     const hh = bb.height * 0.5;
     const hd = bb.depth * 0.5;
@@ -462,8 +488,8 @@
     ctx.transform(ax, ay, bx, by, o.x, o.y);
   }
 
-function drawExtrudedText(item, t) {
-    const pose = getAnimatedPose(item, t);
+  function drawExtrudedText(item, t, scrollZOffset) {
+    const pose = getAnimatedPose(item, t, scrollZOffset);
     const steps = Math.max(1, item.extrudeSteps || 32);
     const depth = item.extrudeDepth || 14;
     const w = item.width || 120;
@@ -513,8 +539,8 @@ function drawExtrudedText(item, t) {
     ctx.restore();
   }
 
-  function drawText(item, t) {
-    const pose = getAnimatedPose(item, t);
+  function drawText(item, t, scrollZOffset) {
+    const pose = getAnimatedPose(item, t, scrollZOffset);
     const w = item.width || 160;
     const h = item.height || 40;
 
@@ -534,8 +560,8 @@ function drawExtrudedText(item, t) {
     ctx.restore();
   }
 
-  function drawBaldi(b, t) {
-    const pose = getAnimatedPose(b, t);
+  function drawBaldi(b, t, scrollZOffset) {
+    const pose = getAnimatedPose(b, t, scrollZOffset);
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     applyPlaneTransform(pose, b.scale || 1);
@@ -560,23 +586,31 @@ function drawExtrudedText(item, t) {
   }
 
   function render(now) {
+    const scrollY = getActiveScrollY();
+    const alpha = getScrollAlpha(scrollY);
+    const scrollZOffset = getScrollZOffset(scrollY);
     const t = now / 1000;
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const scale = Math.min(canvas.width / CONFIG.stageWidth, canvas.height / CONFIG.stageHeight);
-    const offsetX = (canvas.width - CONFIG.stageWidth * scale) * 0.5;
-    const offsetY = (canvas.height - CONFIG.stageHeight * scale) * 0.5;
+    if (alpha > 0.002) {
+      const scale = Math.min(canvas.width / CONFIG.stageWidth, canvas.height / CONFIG.stageHeight);
+      const offsetX = (canvas.width - CONFIG.stageWidth * scale) * 0.5;
+      const offsetY = (canvas.height - CONFIG.stageHeight * scale) * 0.5;
 
-    ctx.save();
-    ctx.translate(offsetX, offsetY);
-    ctx.scale(scale, scale);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
 
-    draw3DBox(CONFIG.blackboard, t);
-    CONFIG.extrudedTexts.forEach((item) => drawExtrudedText(item, t));
-    drawBaldi(CONFIG.baldi, t);
-    CONFIG.texts.forEach((item) => drawText(item, t));
+      draw3DBox(CONFIG.blackboard, t, scrollZOffset);
+      CONFIG.extrudedTexts.forEach((item) => drawExtrudedText(item, t, scrollZOffset));
+      drawBaldi(CONFIG.baldi, t, scrollZOffset);
+      CONFIG.texts.forEach((item) => drawText(item, t, scrollZOffset));
 
-    ctx.restore();
+      ctx.restore();
+    }
+
     requestAnimationFrame(render);
   }
 
