@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corridor + Title Screen</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background: #0d0f14;
+    }
+    #scroll-track {
+      height: 500vh;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-track" aria-hidden="true"></div>
+  <script src="corridor-bg.js"></script>
+  <script src="title-screen.js"></script>
+</body>
+</html>
