@@ -37,15 +37,10 @@
     }
   ];
 
-  // Progress span each item occupies across the scroll track
   const SLOT_SPAN = 0.16;
-  // Portion of each slot spent fading/travelling in and out (0..0.49)
   const TRANSITION_SHARE = 0.35;
-  // Scroll progress before the first section begins entering
   const START_OFFSET = 0.08;
-  // Viewport height per section on #scroll-track when auto-sizing
   const VH_PER_SECTION = 90;
-  // How far into the tunnel depth (px) a section travels as it exits
   const EXIT_DEPTH = 900;
 
   const style = document.createElement("style");
@@ -82,7 +77,6 @@
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
     }
 
-    /* Visual styles tailored to match the title screen & corridor */
     .corridor-section.style-retro {
       font-family: "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", cursive, sans-serif;
       color: #18d818;
@@ -245,7 +239,8 @@
 
   function sanitizeUrl(url) {
     const trimmed = (url || "").trim();
-    if (/^(https?:|\/|\.|#)/i.test(trimmed)) return trimmed;
+    if (!trimmed || /^file:/i.test(trimmed)) return "#";
+    if (/^(https?:\/\/|\/|\.|#)/i.test(trimmed)) return trimmed;
     return "#";
   }
 
@@ -425,7 +420,7 @@
   }
 
   async function loadSectionMarkdown(sec) {
-	if (sec.file) {
+    if (sec.file) {
       const resolvedUrl = new URL(sec.file, window.location.href).href;
       try {
         const res = await fetch(resolvedUrl, { cache: "no-store" });
@@ -438,9 +433,10 @@
         console.warn(`[page-content] Failed to load ${sec.file} (${resolvedUrl}):`, err);
         return {
           meta: {},
-          body: `> Could not load \`${escapeHtml(sec.file)}\` (\`${escapeHtml(resolvedUrl)}\`). Check casing and that the file is published.`
+          body: `> Could not load \`${escapeHtml(sec.file)}\` (\`${escapeHtml(resolvedUrl)}\`).`
         };
       }
+    }
 
     if (typeof sec.markdown === "string" && sec.markdown.trim()) {
       return { meta: {}, body: sec.markdown };
@@ -503,7 +499,8 @@
       const align = meta.align || sec.align || "center";
       const styleName = meta.style || sec.style || "chalk";
       const tilt = Number(meta.tilt ?? sec.tilt ?? 0) || 0;
-      const image = meta.image || sec.image || "";
+      const rawImage = meta.image || sec.image || "";
+      const image = /^file:/i.test(rawImage.trim()) ? "" : rawImage.trim();
       const caption = meta.caption || sec.caption || "";
       const hasMedia = Boolean(image);
 
@@ -518,7 +515,7 @@
       if (image) {
         const fig = document.createElement("figure");
         const img = document.createElement("img");
-        img.src = image;
+        img.src = sanitizeUrl(image);
         img.alt = caption || sec.title || "";
         img.loading = "lazy";
         fig.appendChild(img);
@@ -560,13 +557,11 @@
       const outAlpha = 1 - smoothstep(c.end - c.fadeSpan, c.end, progress);
       const alpha = Math.min(inAlpha, outAlpha);
 
-      // localPos goes from -1 (entering from front) -> 0 (centred) -> +1 (receding into tunnel)
       const mid = (c.start + c.end) * 0.5;
       const halfSpan = Math.max(1e-6, (c.end - c.start) * 0.5);
       const localPos = (progress - mid) / halfSpan;
 
       const baseX = getAlignOffsetX(c.align);
-      // Converge toward centre X as it travels deeper into the tunnel (positive localPos)
       const zOffset = -localPos * EXIT_DEPTH;
       const xOffset = baseX * (1 - Math.max(0, localPos) * 0.55);
       const yOffset = -localPos * 28;
