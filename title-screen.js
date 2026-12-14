@@ -15,7 +15,7 @@
 
     // Set your PNG path here, e.g. "baldi.png"
     baldi: {
-      src: "simon.png",
+      src: "splash-images/simon.png",
       x: 300,
       y: 600,
       z: 0,
@@ -61,7 +61,7 @@
 
     extrudedTexts: [
       {
-        src: "yumtext.png",
+        src: "splash-images/yumtext.png",
         width: 110,
         height: 44,
         text: "YUM!",
@@ -87,7 +87,7 @@
         }
       },
       {
-        src: "histext.png",
+        src: "splash-images/histext.png",
         width: 300,
         height: 30,
         text: "HISTORICALITY",
@@ -113,7 +113,7 @@
         }
       },
       {
-        src: "12text.png",
+        src: "splash-images/12text.png",
         width: 140,
         height: 40,
         text: "123",
@@ -142,7 +142,7 @@
 
     texts: [
       {
-        src: "simonstext.png",
+        src: "splash-images/simonstext.png",
         width: 210,
         height: 60,
         text: "Simons'",
@@ -166,7 +166,7 @@
         }
       },
       {
-        src: "basicstext.png",
+        src: "splash-images/basicstext.png",
         width: 290,
         height: 60,
         text: "BASICS",
@@ -214,7 +214,7 @@
         }
       },
       {
-        src: "inedutext.png",
+        src: "splash-images/inedutext.png",
         width: 480,
         height: 54,
         text: "in Education and Learning",
@@ -238,7 +238,7 @@
         }
       },
       {
-        src: "tmtext.png",
+        src: "splash-images/tmtext.png",
         width: 30,
         height: 20,
         text: "TM",

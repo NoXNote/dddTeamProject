@@ -1,32 +1,52 @@
 (() => {
   // =========================================================================
-  // EXTERNAL MARKDOWN SECTIONS
-  // Point `file` to any .md file (e.g. "sections/intro.md"). You can also
-  // include inline `markdown` or shorthand `title`/`body` as fallback.
+  // EXTERNAL MARKDOWN SECTIONS (RETRO CORRIDOR STYLE)
+  // Point `file` to any .md file. Optional frontmatter or section keys:
+  //   align: "left" | "right" | "center"
+  //   style: "retro" | "chalk" | "terminal"
+  //   tilt: number (degrees, e.g. -6 or 5)
+  //   image: "path.png"
+  //   caption: "Figure caption"
   // =========================================================================
   const SECTIONS = [
     {
       file: "sections/01-overview.md",
+      align: "left",
+      style: "chalk",
+      tilt: -4
     },
     {
       file: "sections/02-telemetry.md",
+      align: "center",
+      style: "terminal",
+      tilt: 0
     },
     {
       file: "sections/03-snippets.md",
+      align: "right",
+      style: "retro",
+      tilt: 4
     },
     {
       file: "sections/04-media.md",
+      image: "section-4.png",
+      caption: "Figure 4",
+      align: "center",
+      style: "chalk",
+      tilt: -2
     }
   ];
 
-  // Progress span each item occupies (e.g. 0.16 = ~16% of total scroll)
+  // Progress span each item occupies across the scroll track
   const SLOT_SPAN = 0.16;
-  // Portion of each slot spent fading/sliding in and out (0..0.49)
+  // Portion of each slot spent fading/travelling in and out (0..0.49)
   const TRANSITION_SHARE = 0.35;
-  // Scroll progress before the first section begins entering (lets title screen clear)
+  // Scroll progress before the first section begins entering
   const START_OFFSET = 0.08;
   // Viewport height per section on #scroll-track when auto-sizing
   const VH_PER_SECTION = 90;
+  // How far into the tunnel depth (px) a section travels as it exits
+  const EXIT_DEPTH = 900;
 
   const style = document.createElement("style");
   style.textContent = `
@@ -35,175 +55,182 @@
       inset: 0;
       z-index: 2;
       pointer-events: none;
-      display: grid;
-      place-items: center;
-      padding: clamp(1.25rem, 3.5vw, 3rem);
-      font-family: system-ui, -apple-system, sans-serif;
-      color: #f4f6fb;
+      perspective: 750px;
+      perspective-origin: 50% 50%;
+      overflow: hidden;
     }
 
-    .scroll-card {
+    .corridor-section {
       position: absolute;
-      width: min(820px, 92vw);
-      max-height: 82vh;
+      top: 50%;
+      left: 50%;
+      width: min(760px, 88vw);
+      max-height: 78vh;
       overflow-y: auto;
       display: grid;
-      gap: 1.25rem;
+      gap: 1.15rem;
       align-items: center;
-      background: rgba(13, 15, 20, 0.84);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 10px;
-      padding: clamp(1.1rem, 2.4vw, 1.85rem);
-      backdrop-filter: blur(6px);
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      transform-style: preserve-3d;
       will-change: transform, opacity;
       opacity: 0;
       visibility: hidden;
     }
 
-    .scroll-card.has-media {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    .corridor-section.has-media {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
     }
 
-    .scroll-card.align-left {
-      justify-self: start;
-      margin-left: clamp(0rem, 4vw, 4rem);
+    /* Visual styles tailored to match the title screen & corridor */
+    .corridor-section.style-retro {
+      font-family: "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", cursive, sans-serif;
+      color: #18d818;
+      text-shadow: 2px 2px 0 #052e05, -1px -1px 0 #052e05;
     }
 
-    .scroll-card.align-right {
-      justify-self: end;
-      margin-right: clamp(0rem, 4vw, 4rem);
+    .corridor-section.style-chalk {
+      font-family: "Times New Roman", Georgia, serif;
+      color: #f2efe4;
+      text-shadow: 2px 2px 0 #0c0d10, 0 0 8px rgba(0, 0, 0, 0.85);
     }
 
-    .scroll-card.align-center {
-      justify-self: center;
+    .corridor-section.style-terminal {
+      font-family: "Courier New", Courier, monospace;
+      color: #e5c100;
+      text-shadow: 2px 2px 0 #0d0f14, -1px -1px 0 #0d0f14;
     }
 
-    .md-content {
-      line-height: 1.55;
-      font-size: clamp(0.92rem, 1.25vw, 1.05rem);
+    .corridor-md > *:first-child { margin-top: 0; }
+    .corridor-md > *:last-child { margin-bottom: 0; }
+
+    .corridor-md h1,
+    .corridor-md h2,
+    .corridor-md h3,
+    .corridor-md h4 {
+      line-height: 1.15;
+      margin: 0.65rem 0 0.35rem;
+      letter-spacing: 0.02em;
     }
 
-    .md-content > *:first-child { margin-top: 0; }
-    .md-content > *:last-child { margin-bottom: 0; }
+    .corridor-md h1 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); }
+    .corridor-md h2 { font-size: clamp(1.35rem, 2.4vw, 1.95rem); }
+    .corridor-md h3 { font-size: clamp(1.1rem, 1.8vw, 1.45rem); }
 
-    .md-content h1,
-    .md-content h2,
-    .md-content h3,
-    .md-content h4 {
-      line-height: 1.25;
-      margin: 0.9rem 0 0.45rem;
-      color: #ffffff;
+    .corridor-md p {
+      margin: 0.45rem 0;
+      font-size: clamp(1rem, 1.45vw, 1.2rem);
+      line-height: 1.42;
     }
 
-    .md-content h1 { font-size: clamp(1.45rem, 2.5vw, 2rem); }
-    .md-content h2 { font-size: clamp(1.25rem, 2.1vw, 1.65rem); }
-    .md-content h3 { font-size: clamp(1.08rem, 1.6vw, 1.3rem); }
-
-    .md-content p {
-      margin: 0.55rem 0;
-      color: rgba(244, 246, 251, 0.9);
+    .corridor-md ul,
+    .corridor-md ol {
+      margin: 0.45rem 0 0.45rem 1.35rem;
+      font-size: clamp(0.95rem, 1.35vw, 1.12rem);
+      line-height: 1.4;
     }
 
-    .md-content ul,
-    .md-content ol {
-      margin: 0.55rem 0 0.55rem 1.4rem;
+    .corridor-md li {
+      margin: 0.2rem 0;
     }
 
-    .md-content li {
-      margin: 0.25rem 0;
+    .corridor-md blockquote {
+      margin: 0.6rem 0;
+      padding: 0.4rem 0.75rem;
+      border-left: 3px solid currentColor;
+      background: rgba(12, 13, 16, 0.55);
+      font-style: italic;
     }
 
-    .md-content blockquote {
-      margin: 0.75rem 0;
-      padding: 0.5rem 0.9rem;
-      border-left: 3px solid rgba(255, 255, 255, 0.35);
-      background: rgba(255, 255, 255, 0.05);
-      color: rgba(244, 246, 251, 0.85);
-      border-radius: 0 6px 6px 0;
+    .corridor-md code {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.9em;
+      background: rgba(12, 13, 16, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.08em 0.35em;
+      text-shadow: none;
     }
 
-    .md-content code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.88em;
-      background: rgba(255, 255, 255, 0.1);
-      padding: 0.12em 0.35em;
-      border-radius: 4px;
-    }
-
-    .md-content pre {
-      margin: 0.75rem 0;
-      padding: 0.85rem 1rem;
+    .corridor-md pre {
+      margin: 0.6rem 0;
+      padding: 0.7rem 0.85rem;
       overflow-x: auto;
-      background: #090b0f;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 6px;
+      background: #0c0d10;
+      border: 2px solid #4a290e;
+      color: #18d818;
+      text-shadow: none;
     }
 
-    .md-content pre code {
+    .corridor-md pre code {
       background: none;
+      border: 0;
       padding: 0;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
     }
 
-    .md-content table {
+    .corridor-md table {
       width: 100%;
       border-collapse: collapse;
-      margin: 0.75rem 0;
-      font-size: 0.9em;
+      margin: 0.6rem 0;
+      background: rgba(12, 13, 16, 0.72);
+      border: 2px solid #6b3e17;
+      font-size: clamp(0.88rem, 1.2vw, 1.02rem);
+      text-shadow: none;
     }
 
-    .md-content th,
-    .md-content td {
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 0.45rem 0.65rem;
+    .corridor-md th,
+    .corridor-md td {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 0.4rem 0.6rem;
       text-align: left;
     }
 
-    .md-content th {
-      background: rgba(255, 255, 255, 0.08);
+    .corridor-md th {
+      background: rgba(107, 62, 23, 0.45);
       color: #ffffff;
     }
 
-    .md-content a {
-      color: #7cc4fa;
+    .corridor-md td {
+      color: #f4f6fb;
+    }
+
+    .corridor-md a {
+      color: #ff4444;
       text-decoration: underline;
     }
 
-    .md-content hr {
+    .corridor-md hr {
       border: 0;
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
-      margin: 0.85rem 0;
+      border-top: 2px dashed currentColor;
+      opacity: 0.5;
+      margin: 0.7rem 0;
     }
 
-    .md-content img,
-    .scroll-card img {
-      display: block;
-      max-width: 100%;
-      max-height: 44vh;
-      object-fit: cover;
-      border-radius: 6px;
-      background: #181c24;
-    }
-
-    .scroll-card figure {
+    .corridor-section figure {
       margin: 0;
     }
 
-    .scroll-card figcaption {
-      margin-top: 0.4rem;
-      font-size: 0.82rem;
-      color: rgba(244, 246, 251, 0.65);
+    .corridor-section img {
+      display: block;
+      max-width: 100%;
+      max-height: 46vh;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(3px 3px 0 #0c0d10);
+    }
+
+    .corridor-section figcaption {
+      margin-top: 0.35rem;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.85rem;
+      color: #f4f6fb;
+      text-shadow: 1px 1px 0 #0c0d10;
     }
 
     @media (max-width: 680px) {
-      .scroll-card.has-media {
+      .corridor-section.has-media {
         grid-template-columns: 1fr;
-      }
-      .scroll-card.align-left,
-      .scroll-card.align-right {
-        justify-self: center;
-        margin-left: 0;
-        margin-right: 0;
       }
     }
   `;
@@ -452,6 +479,13 @@
     return clamp01(scrollY / maxScroll);
   }
 
+  function getAlignOffsetX(align) {
+    const vw = window.innerWidth;
+    if (align === "left") return -Math.min(180, vw * 0.14);
+    if (align === "right") return Math.min(180, vw * 0.14);
+    return 0;
+  }
+
   async function buildCards() {
     const count = SECTIONS.length;
     if (count === 0) return [];
@@ -467,15 +501,17 @@
     return SECTIONS.map((sec, index) => {
       const { meta, body } = loaded[index];
       const align = meta.align || sec.align || "center";
+      const styleName = meta.style || sec.style || "chalk";
+      const tilt = Number(meta.tilt ?? sec.tilt ?? 0) || 0;
       const image = meta.image || sec.image || "";
       const caption = meta.caption || sec.caption || "";
       const hasMedia = Boolean(image);
 
       const card = document.createElement("article");
-      card.className = `scroll-card align-${align}${hasMedia ? " has-media" : ""}`;
+      card.className = `corridor-section style-${styleName}${hasMedia ? " has-media" : ""}`;
 
       const contentEl = document.createElement("div");
-      contentEl.className = "md-content";
+      contentEl.className = "corridor-md";
       contentEl.innerHTML = parseMarkdown(body);
       card.appendChild(contentEl);
 
@@ -501,7 +537,7 @@
       const end = start + SLOT_SPAN;
       const fadeSpan = SLOT_SPAN * TRANSITION_SHARE;
 
-      return { el: card, start, end, fadeSpan };
+      return { el: card, start, end, fadeSpan, align, tilt };
     });
   }
 
@@ -524,16 +560,23 @@
       const outAlpha = 1 - smoothstep(c.end - c.fadeSpan, c.end, progress);
       const alpha = Math.min(inAlpha, outAlpha);
 
+      // localPos goes from -1 (entering from front) -> 0 (centred) -> +1 (receding into tunnel)
       const mid = (c.start + c.end) * 0.5;
       const halfSpan = Math.max(1e-6, (c.end - c.start) * 0.5);
       const localPos = (progress - mid) / halfSpan;
 
-      const translateY = -localPos * 48;
-      const scale = 0.94 + alpha * 0.06;
+      const baseX = getAlignOffsetX(c.align);
+      // Converge toward centre X as it travels deeper into the tunnel (positive localPos)
+      const zOffset = -localPos * EXIT_DEPTH;
+      const xOffset = baseX * (1 - Math.max(0, localPos) * 0.55);
+      const yOffset = -localPos * 28;
 
       c.el.style.visibility = alpha > 0.005 ? "visible" : "hidden";
       c.el.style.opacity = alpha.toFixed(4);
-      c.el.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+      c.el.style.transform =
+        `translate3d(-50%, -50%, 0) ` +
+        `translate3d(${xOffset.toFixed(1)}px, ${yOffset.toFixed(1)}px, ${zOffset.toFixed(1)}px) ` +
+        `rotate(${c.tilt}deg)`;
     }
   }
 

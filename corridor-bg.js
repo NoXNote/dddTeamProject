@@ -1,9 +1,9 @@
 (() => {
   const TEXTURES = {
-    floor: "floor.png",
-    ceiling: "ceiling.png",
-    leftWall: "left-wall.png",
-    rightWall: "right-wall.png"
+    floor: "tunnel-images/floor.png",
+    ceiling: "tunnel-images/ceiling.png",
+    leftWall: "tunnel-images/left-wall.png",
+    rightWall: "tunnel-images/right-wall.png"
   };
 
   const HALF_W = 3.0;
