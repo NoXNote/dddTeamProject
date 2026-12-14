@@ -425,22 +425,22 @@
   }
 
   async function loadSectionMarkdown(sec) {
-    if (sec.file) {
+	if (sec.file) {
+      const resolvedUrl = new URL(sec.file, window.location.href).href;
       try {
-        const res = await fetch(sec.file, { cache: "no-store" });
+        const res = await fetch(resolvedUrl, { cache: "no-store" });
         if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+          throw new Error(`HTTP ${res.status} for ${resolvedUrl}`);
         }
         const raw = await res.text();
         return extractFrontmatter(raw);
       } catch (err) {
-        console.warn(`[page-content] Failed to load ${sec.file}:`, err);
+        console.warn(`[page-content] Failed to load ${sec.file} (${resolvedUrl}):`, err);
         return {
           meta: {},
-          body: `> Could not load \`${escapeHtml(sec.file)}\`. Serve over HTTP/HTTPS and check the file path.`
+          body: `> Could not load \`${escapeHtml(sec.file)}\` (\`${escapeHtml(resolvedUrl)}\`). Check casing and that the file is published.`
         };
       }
-    }
 
     if (typeof sec.markdown === "string" && sec.markdown.trim()) {
       return { meta: {}, body: sec.markdown };
