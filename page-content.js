@@ -10,36 +10,55 @@
   // =========================================================================
   const SECTIONS = [
     {
-      file: "sections/01-overview.md",
-      align: "left",
+      file: "sections/product-vision.md",
       style: "chalk",
-      tilt: -4
+      tilt: -2
     },
     {
-      file: "sections/02-telemetry.md",
-      align: "center",
-      style: "terminal",
+      file: "sections/why-matters.md",
+      style: "chalk",
       tilt: 0
     },
     {
-      file: "sections/03-snippets.md",
-      align: "right",
-      style: "retro",
-      tilt: 4
-    },
-    {
-      file: "sections/04-media.md",
-      image: "section-4.png",
-      caption: "Figure 4",
-      align: "center",
+      file: "sections/probability-impact.md",
       style: "chalk",
       tilt: -2
-    }
+    },
+    {
+      file: "sections/risk-ranking.md",
+      style: "chalk",
+      tilt: 2
+    },
+    {
+      file: "sections/risks-1.md",
+      style: "chalk",
+      tilt: 0
+    },
+    {
+      file: "sections/risks-2.md",
+      style: "chalk",
+      tilt: -2
+    },
+    {
+      file: "sections/epic.md",
+      style: "chalk",
+      tilt: 0
+    },
+    {
+      file: "sections/themes.md",
+      style: "chalk",
+      tilt: 2
+    },
+	{
+      file: "sections/acceptance-criteria.md",
+      style: "chalk",
+      tilt: 0
+    },
   ];
 
-  const SLOT_SPAN = 0.16;
+  const SLOT_SPAN = 0.04;
   const TRANSITION_SHARE = 0.35;
-  const START_OFFSET = 0.08;
+  const START_OFFSET = 0.04;
   const VH_PER_SECTION = 90;
   const EXIT_DEPTH = 900;
 

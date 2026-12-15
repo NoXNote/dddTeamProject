@@ -571,14 +571,14 @@
       const h = baldiImg.naturalHeight || baldiImg.height;
       ctx.drawImage(baldiImg, -w / 2, -h);
     } else {
-      ctx.fillStyle = "#00b800";
-      ctx.fillRect(-35, -145, 70, 95);
-      ctx.fillStyle = "#1d3588";
-      ctx.fillRect(-30, -50, 24, 50);
-      ctx.fillRect(6, -50, 24, 50);
+      ctx.fillStyle = "#222222";
+      ctx.fillRect(-50, -200, 100, -250);
+      ctx.fillStyle = "#222222";
+      ctx.fillRect(-30, 0, 24, -300);
+      ctx.fillRect(6, 0, 24, -300);
       ctx.fillStyle = "#e6cfa8";
       ctx.beginPath();
-      ctx.arc(0, -185, 36, 0, Math.PI * 2);
+      ctx.arc(0, -500, 36, 0, Math.PI * 2);
       ctx.fill();
     }
 
