@@ -1,7 +1,7 @@
 ---
 align: center
-image: ./sections/images/demo.png
-caption: Concept art of gameplay
+image: ./sections/images/ga.png
+caption: Profile Image
 ---
 
 ### Andre Gaspard

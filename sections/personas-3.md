@@ -1,3 +1,9 @@
+---
+align: center
+image: ./sections/images/ash.png
+caption: Profile Image
+---
+
 ### Leila Ashford
 
 Age: 22

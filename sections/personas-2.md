@@ -1,4 +1,10 @@
-### Miguel Jackson
+---
+align: center
+image: ./sections/images/mj.png
+caption: Profile Image
+---
+
+#### Miguel Jackson
 
 Age: 18
 Occupation: Prospective University Student
