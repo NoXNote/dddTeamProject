@@ -1,6 +1,6 @@
 ---
 align: center
-image: ./sections/images/ga.png
+image: ./sections/images/ga.jpg
 caption: Profile Image
 ---
 

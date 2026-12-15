@@ -1,6 +1,6 @@
 ---
 align: center
-image: ./sections/images/ash.png
+image: ./sections/images/ash.webp
 caption: Profile Image
 ---
 
