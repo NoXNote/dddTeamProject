@@ -40,12 +40,27 @@
       tilt: -2
     },
     {
-      file: "sections/epic.md",
+      file: "sections/risks-3.md",
       style: "chalk",
       tilt: 0
     },
     {
-      file: "sections/themes.md",
+      file: "sections/personas-1.md",
+      style: "chalk",
+      tilt: 2
+    },
+    {
+      file: "sections/personas-2.md",
+      style: "chalk",
+      tilt: 0
+    },
+    {
+      file: "sections/personas-3.md",
+      style: "chalk",
+      tilt: -2
+    },
+    {
+      file: "sections/epic-user-theme.md",
       style: "chalk",
       tilt: 2
     },
