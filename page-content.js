@@ -62,12 +62,22 @@
     {
       file: "sections/epic-user-theme.md",
       style: "chalk",
+      tilt: 0
+    },
+	  {
+      file: "sections/acceptance-1.md",
+      style: "chalk",
       tilt: 2
     },
-	{
-      file: "sections/acceptance-criteria.md",
+    {
+      file: "sections/acceptance-2.md",
       style: "chalk",
       tilt: 0
+    },
+    {
+      file: "sections/acceptance-3.md",
+      style: "chalk",
+      tilt: -2
     },
   ];
 
