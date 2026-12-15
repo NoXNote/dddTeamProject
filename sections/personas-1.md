@@ -1,3 +1,9 @@
+---
+align: center
+image: ./sections/images/demo.png
+caption: Concept art of gameplay
+---
+
 ### Andre Gaspard
 
 Age: 20  
